@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marketing Funnel</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #161a23;
+    --border: #252a36;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+
+    --top-color: #ff6b8a;
+    --top-bg: rgba(255, 107, 138, 0.12);
+    --top-border: rgba(255, 107, 138, 0.4);
+
+    --mid-color: #6c9bff;
+    --mid-bg: rgba(108, 155, 255, 0.12);
+    --mid-border: rgba(108, 155, 255, 0.4);
+
+    --bot-color: #ff9f6b;
+    --bot-bg: rgba(255, 159, 107, 0.12);
+    --bot-border: rgba(255, 159, 107, 0.4);
+
+    --money-color: #4ade80;
+    --money-bg: rgba(74, 222, 128, 0.12);
+
+    --yellow-color: #fbbf24;
+    --yellow-bg: rgba(251, 191, 36, 0.1);
+    --yellow-border: rgba(251, 191, 36, 0.35);
+  }
+
+  body {
+    background: var(--bg);
+    font-family: 'Syne', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 40px 20px 60px;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #fff 30%, #6c9bff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .subtitle {
+    text-align: center;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    margin-bottom: 48px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .funnel-wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  /* Stage row */
+  .stage {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 0 24px;
+    position: relative;
+    padding-bottom: 32px;
+  }
+  .stage:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 140px;
+    bottom: 0;
+    width: calc(100% - 140px);
+    height: 1px;
+    background: var(--border);
+  }
+
+  .stage-label {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    padding-top: 4px;
+    gap: 4px;
+  }
+  .stage-label .badge {
+    font-size: 0.65rem;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .stage-label .name {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.3;
+    margin-top: 2px;
+  }
+  .stage-label .pct {
+    font-family: 'DM Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+
+  .top-label .badge { background: var(--top-bg); color: var(--top-color); border: 1px solid var(--top-border); }
+  .top-label .pct { color: var(--top-color); }
+  .mid-label .badge { background: var(--mid-bg); color: var(--mid-color); border: 1px solid var(--mid-border); }
+  .mid-label .pct { color: var(--mid-color); }
+  .bot-label .badge { background: var(--bot-bg); color: var(--bot-color); border: 1px solid var(--bot-border); }
+  .bot-label .pct { color: var(--bot-color); }
+
+  .stage-content {
+    padding-top: 4px;
+  }
+
+  /* Channel groups */
+  .channels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+
+  .channel-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+  }
+
+  /* Cards */
+  .card {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border: 1.5px solid;
+    cursor: default;
+    transition: transform 0.15s, box-shadow 0.15s;
+    white-space: nowrap;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+  }
+  .card.top { background: var(--top-bg); border-color: var(--top-border); color: var(--top-color); }
+  .card.mid { background: var(--mid-bg); border-color: var(--mid-border); color: var(--mid-color); }
+  .card.bot { background: var(--bot-bg); border-color: var(--bot-border); color: var(--bot-color); }
+  .card.yellow { background: var(--yellow-bg); border-color: var(--yellow-border); color: var(--yellow-color); }
+  .card.money {
+    background: var(--money-bg);
+    border-color: rgba(74, 222, 128, 0.4);
+    color: var(--money-color);
+    font-size: 1.1rem;
+    font-weight: 800;
+    padding: 10px 20px;
+    letter-spacing: 0.05em;
+  }
+  .card.ghost {
+    background: transparent;
+    border-color: var(--border);
+    border-style: dashed;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  /* Sub-cards (PMAX) */
+  .sub-cards {
+    display: flex;
+    gap: 4px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+  }
+  .sub-card {
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    background: rgba(108, 155, 255, 0.08);
+    border: 1px solid rgba(108, 155, 255, 0.25);
+    color: #a0bcff;
+  }
+
+  /* Arrow connector */
+  .arrow-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .arrow {
+    color: var(--muted);
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .arrow.dashed {
+    color: var(--bot-color);
+    opacity: 0.6;
+  }
+
+  /* Conversion path */
+  .conversion-path {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding: 16px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  /* Landing page section */
+  .lp-section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .lp-section .lp-title {
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+  }
+  .lp-types {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .lp-tag {
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    background: rgba(255, 159, 107, 0.08);
+    border: 1px solid rgba(255, 159, 107, 0.25);
+    color: #ffb38a;
+  }
+
+  /* Retargeting note */
+  .retargeting-note {
+    margin-top: 14px;
+    padding: 10px 14px;
+    background: var(--bot-bg);
+    border: 1.5px dashed var(--bot-border);
+    border-radius: 8px;
+    font-size: 0.78rem;
+    color: var(--bot-color);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 500px;
+  }
+
+  /* divider arrow between stages */
+  .stage-connector {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 6px 0 6px 164px;
+    color: var(--muted);
+    font-size: 1.4rem;
+  }
+
+  /* Animate on load */
+  .stage { animation: fadeUp 0.4s ease both; }
+  .stage:nth-child(1) { animation-delay: 0.05s; }
+  .stage:nth-child(2) { animation-delay: 0.15s; }
+  .stage:nth-child(3) { animation-delay: 0.25s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .section-title {
+    font-size: 0.68rem;
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 8px;
+    margin-top: 4px;
+  }
+  hr.inner { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+</style>
+</head>
+<body>
+
+<h1>Full-Funnel Ad Strategy</h1>
+<p class="subtitle">From awareness to conversion</p>
+
+<div class="funnel-wrap">
+
+  <!-- TOP OF FUNNEL -->
+  <div class="stage">
+    <div class="stage-label top-label">
+      <span class="badge">Top</span>
+      <span class="name">of Funnel</span>
+    </div>
+    <div class="stage-content">
+      <p class="section-title">Channels & Intent</p>
+
+      <!-- Problem Search channel -->
+      <div class="row">
+        <span style="font-size:0.72rem;color:var(--muted);font-family:'DM Mono',monospace;min-width:100px;">Problem Searches</span>
+        <div class="card top">🔍 Problem Search</div>
+        <span class="arrow">→</span>
+        <div class="card mid">📦 Product Search</div>
+        <span class="arrow">+</span>
+        <div class="card mid">⚡ PMAX</div>
+        <span class="arrow">+</span>
+        <div class="card mid">🛒 Shopping</div>
+      </div>
+
+      <!-- YouTube channel -->
+      <div class="row">
+        <span style="font-size:0.72rem;color:var(--muted);font-family:'DM Mono',monospace;min-width:100px;">Video</span>
+        <div class="card top">▶ YouTube</div>
+        <span class="arrow">→</span>
+        <div class="card top" style="font-size:0.74rem;">Shorts</div>
+        <div class="card top" style="font-size:0.74rem;">In-Stream</div>
+        <span class="arrow">→</span>
+        <div class="lp-section">
+          <span class="lp-title">Landing Page Types</span>
+          <div class="lp-types">
+            <span class="lp-tag">ADV</span>
+            <span class="lp-tag">Listicle</span>
+            <span class="lp-tag">VSL</span>
+            <span class="lp-tag">Quiz</span>
+            <span class="lp-tag">PDP</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage-connector">↓</div>
+
+  <!-- MIDDLE OF FUNNEL -->
+  <div class="stage">
+    <div class="stage-label mid-label">
+      <span class="badge">Middle</span>
+      <span class="name">of Funnel</span>
+      <span class="pct">~25%</span>
+    </div>
+    <div class="stage-content">
+      <p class="section-title">Product Category Intent</p>
+
+      <!-- Channels -->
+      <div class="row">
+        <div class="card mid">📦 Product Search</div>
+        <div class="card mid">
+          ⚡ PMAX
+          <div style="position:absolute;margin-top:36px;left:0;">
+          </div>
+        </div>
+        <div class="card mid">🛒 Shopping</div>
+      </div>
+      <!-- PMAX sub types -->
+      <div style="margin-bottom:10px;margin-left:132px;">
+        <div class="sub-cards">
+          <span class="sub-card">Search</span>
+          <span class="sub-card">Shopping</span>
+          <span class="sub-card">Display</span>
+        </div>
+      </div>
+
+      <!-- Comp pages note -->
+      <div class="row" style="margin-top:4px;">
+        <span class="arrow" style="margin-left:12px;">↓</span>
+        <div class="card ghost">Comparison Pages</div>
+        <span class="arrow">→</span>
+        <span style="font-size:0.72rem;color:var(--muted);">(direct to Home / PDP)</span>
+      </div>
+
+      <hr class="inner">
+
+      <!-- Conversion path -->
+      <p class="section-title">Conversion Path</p>
+      <div class="conversion-path">
+        <div class="card yellow">🏠 Home Page</div>
+        <span class="arrow">→</span>
+        <div class="card yellow">📄 PDP</div>
+        <span class="arrow">→</span>
+        <div class="card yellow">🛒 ATC</div>
+        <span class="arrow">→</span>
+        <div class="card money">$$$ 💰</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage-connector">↓</div>
+
+  <!-- BOTTOM OF FUNNEL -->
+  <div class="stage">
+    <div class="stage-label bot-label">
+      <span class="badge">Bottom</span>
+      <span class="name">of Funnel</span>
+      <span class="pct">~3–5%</span>
+    </div>
+    <div class="stage-content">
+      <p class="section-title">Brand Intent Searches</p>
+
+      <div class="row">
+        <div class="card bot">🔍 Brand Search</div>
+        <span style="font-size:0.7rem;color:var(--muted);font-family:'DM Mono',monospace;">[Brand name] + keyword · ~4–5%</span>
+      </div>
+      <div class="row">
+        <div class="card bot">🛒 Brand Shopping</div>
+        <span style="font-size:0.7rem;color:var(--muted);font-family:'DM Mono',monospace;">Just brand name</span>
+      </div>
+
+      <div class="retargeting-note">
+        <span style="font-size:1.2rem;">↩</span>
+        <div>
+          <strong>Retargeting</strong> — loops back to Home Page & PDP for visitors who didn't convert
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
